@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// =========================================================
+// FIRESTORE SECURITY RULES
+// - Hanya user yang login DAN terdaftar di collection 'admins'
+//   yang boleh membaca/menulis collection 'data'.
+// - Collection 'admins' hanya bisa dibaca oleh dirinya sendiri,
+//   dan tidak bisa ditulis dari client (harus dibuat manual
+//   lewat Firebase Console oleh pemilik project).
+// =========================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Collection 'admins': tiap user hanya boleh membaca dokumennya sendiri
+    // untuk mengecek status admin. Tidak ada yang boleh menulis dari client.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Collection 'data': hanya admin yang boleh baca/tulis/hapus
+    match /data/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Collection 'backups': snapshot otomatis, hanya admin yang boleh baca/tulis/hapus
+    match /backups/{snapshotId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Default: tolak semua akses lain yang tidak didefinisikan di atas
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

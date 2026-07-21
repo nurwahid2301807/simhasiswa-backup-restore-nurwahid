@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin — SIMHASISWA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">SM</div>
+      <div>
+        <h1>SIMHASISWA</h1>
+        <span id="admin-email" class="admin-email"></span>
+      </div>
+    </div>
+    <button id="logout-btn" class="btn-secondary btn-icon-label">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 17.5H4a1 1 0 01-1-1v-13a1 1 0 011-1h3.5M13.5 14l4-4-4-4M17 10H7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Logout
+    </button>
+  </header>
+
+  <main class="dashboard">
+    <!-- ==================== STATS STRIP ==================== -->
+    <section class="stats-strip">
+      <div class="stat-pill">
+        <span class="stat-number" id="stat-total">0</span>
+        <span class="stat-label">Mahasiswa Terdaftar</span>
+      </div>
+    </section>
+
+    <!-- ==================== CRUD SECTION ==================== -->
+    <section class="card reveal">
+      <p class="eyebrow">Data Mahasiswa</p>
+      <h2 id="form-title">Tambah Mahasiswa</h2>
+
+      <form id="data-form">
+        <div class="form-grid">
+          <div>
+            <label for="field-nim">NIM</label>
+            <input type="text" id="field-nim" placeholder="2310512xxx" required />
+          </div>
+          <div>
+            <label for="field-nama">Nama Lengkap</label>
+            <input type="text" id="field-nama" placeholder="Nama mahasiswa" required />
+          </div>
+          <div>
+            <label for="field-prodi">Program Studi</label>
+            <input type="text" id="field-prodi" placeholder="mis. Teknik Informatika" />
+          </div>
+          <div>
+            <label for="field-semester">Semester</label>
+            <input type="text" id="field-semester" placeholder="mis. 4" />
+          </div>
+          <div>
+            <label for="field-email">Email</label>
+            <input type="email" id="field-email" placeholder="nama@kampus.ac.id" />
+          </div>
+          <div>
+            <label for="field-hp">No. HP</label>
+            <input type="text" id="field-hp" placeholder="08xxxxxxxxxx" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="btn-primary btn-icon-label" style="width:auto;">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="icon-plus"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span class="btn-label">Tambah Mahasiswa</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="cancel-edit-btn" class="btn-secondary" style="display:none;">
+            Batal
+          </button>
+        </div>
+      </form>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>NIM</th>
+            <th>Nama &amp; Prodi</th>
+            <th>Semester</th>
+            <th>Kontak</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="data-table-body"></tbody>
+      </table>
+
+      <div id="empty-state" style="display:none;" class="empty-state">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="8" y="12" width="32" height="24" rx="2" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M8 20h32M17 12v-2a2 2 0 012-2h10a2 2 0 012 2v2" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>Belum ada data mahasiswa yang tercatat.</p>
+      </div>
+    </section>
+    <!-- ==================== AUTO-BACKUP HISTORY SECTION ==================== -->
+    <section class="card reveal">
+      <p class="eyebrow">Otomatis</p>
+      <h2>Riwayat Auto-Backup</h2>
+      <p class="hint" style="border-top:none; padding-top:0; margin-top:0;">
+        Setiap kali data ditambah, diedit, atau dihapus, sistem otomatis menyimpan data
+        ke Firestore. Pilih salah satu titik untuk restore cepat
+        tanpa perlu file JSON.
+      </p>
+
+      <div id="backup-history-list" class="backup-history-list"></div>
+      <div id="backup-history-empty" style="display:none;" class="empty-state">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M24 16v8l6 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>Belum ada riwayat data otomatis.</p>
+      </div>
+    </section>
+    <!-- ==================== BACKUP & RESTORE SECTION ==================== -->
+    <section class="card reveal">
+      <p class="eyebrow">Keamanan Data</p>
+      <h2>Backup &amp; Restore Database</h2>
+      <p class="hint" style="border-top:none; padding-top:0; margin-top:0;">
+        Backup akan mengunduh seluruh data mahasiswa sebagai file JSON. Restore akan membaca
+        file tersebut dan menuliskannya kembali ke Firestore.
+      </p>
+
+      <div class="backup-actions">
+        <button id="backup-btn" class="btn-primary btn-icon-label" style="width:auto; margin-top:0;">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 14v1.5a1 1 0 001 1h10a1 1 0 001-1V14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="btn-label">Backup Database</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <div class="restore-group">
+          <label class="file-picker" for="restore-file-input">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 15V6m0 0L6.5 9.5M10 6l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v1.5a1 1 0 001 1h10a1 1 0 001-1V14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span id="file-picker-label">Pilih file backup (.json)</span>
+          </label>
+          <input type="file" id="restore-file-input" accept="application/json" hidden />
+          <button id="restore-btn" class="btn-primary btn-icon-label" style="width:auto; margin-top:0;">
+            <span class="btn-label">Restore dari File</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <button id="clear-data-btn" class="btn-danger btn-icon-label">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M8 6V4.5a1 1 0 011-1h2a1 1 0 011 1V6m-7 0l.6 9.4a1 1 0 001 .9h6.8a1 1 0 001-.9L15 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Hapus Semua Data (simulasi kehilangan data)
+        </button>
+      </div>
+
+      <div id="backup-status" class="status-box"></div>
+    </section>
+  </main>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/crud.js"></script>
+  <script src="js/backup-restore.js"></script>
+  <script src="js/auto-backup.js"></script>
+  <script>
+    protectDashboard();
+    initLogoutButton();
+    initCrud();
+    initBackupRestore();
+    initAutoBackupHistory();
+  </script>
+</body>
+</html>
